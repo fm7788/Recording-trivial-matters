@@ -1,6 +1,6 @@
 # Recording-trivial-matters
 Recording trivial matters
-
+--
 tsconfig.json / package.json
 src/main.ts           画布逻辑（拖动、右键菜单、平移、持久化）
 src/widgets/registry.ts   组件注册中心
@@ -10,7 +10,7 @@ src/widgets/note.ts       便签纸（换色/提醒）
 src/widgets/weather.ts    天气预报
 src/widgets/fortune.ts    AI 运势
 public/               构建产物（可直接部署）
-
+--
 
 一、Cloudflare Pages 部署
  
