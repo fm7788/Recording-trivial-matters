@@ -18,7 +18,7 @@ public/               构建产物（可直接部署）
 dash.cloudflare.com
  → Workers & Pages → Create → Pages → Connect to Git
 
-授权 GitHub，选中刚建的 infinite-canvas 仓库
+授权 GitHub，选中刚建的 Recording-trivial-matters 仓库
 
 构建设置：
 
