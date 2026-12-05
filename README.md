@@ -22,6 +22,11 @@ dash.cloudflare.com
 
 构建设置：
 
+构建命令：    （空）
+部署命令：    （空）
+根目录：      /
+构建输出目录： public
+
 Framework preset: None
 
 Build command：直接提交了 public/app.js 的话留空；只提交 src 的话填：
