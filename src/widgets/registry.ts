@@ -26,4 +26,3 @@ export function getWidget(type: string): CanvasComponent | undefined {
 export function allWidgets(): CanvasComponent[] {
   return Object.values(registry);
 }
-

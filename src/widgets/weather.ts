@@ -1,4 +1,5 @@
 import { CanvasComponent } from './registry';
+import { weatherFx } from './weatherFx';
 
 interface WeatherState { city: string; }
 
@@ -22,6 +23,8 @@ export const weatherWidget: CanvasComponent = {
         const { latitude, longitude, name } = geo.results[0];
         const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto&forecast_days=1`).then(r => r.json());
         const cw = w.current_weather;
+        // 天气特效：雨/雪/夜晚（is_day 由 API 返回，最准确）
+        weatherFx.set(cw.weathercode, cw.is_day === 0 ? 22 : 12);
         const codeMap: Record<number, string> = { 0: '晴 ☀️', 1: '晴 🌤️', 2: '多云 ⛅', 3: '阴 ☁️', 45: '雾 🌫️', 48: '雾 🌫️', 51: '小雨 🌦️', 53: '小雨 🌦️', 55: '小雨 🌦️', 61: '雨 🌧️', 63: '雨 🌧️', 65: '大雨 🌧️', 71: '雪 🌨️', 73: '雪 🌨️', 75: '大雪 ❄️', 80: '阵雨 🌦️', 81: '阵雨 🌦️', 82: '阵雨 🌦️', 95: '雷雨 ⛈️', 96: '雷雨 ⛈️', 99: '雷雨 ⛈️' };
         body.innerHTML = `
           <div class="weather-city">${escapeHtml(name)}
@@ -41,6 +44,7 @@ export const weatherWidget: CanvasComponent = {
           if (city) { state.city = city; ctx.save(); fetchWeather(); }
         });
       } catch {
+        weatherFx.clear();
         body.innerHTML = `<div class="weather-error">天气加载失败 <button class="weather-retry">重试</button></div>`;
         body.querySelector('.weather-retry')!.addEventListener('click', e => { e.stopPropagation(); fetchWeather(); });
       }
