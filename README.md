@@ -9,6 +9,8 @@ src/widgets/lunar.ts      农历换算（1900-2100）
 src/widgets/note.ts       便签纸（换色/提醒）
 src/widgets/weather.ts    天气预报
 src/widgets/fortune.ts    AI 运势
+src/widgets/link.ts — 新增网站图标组件（favicon 自动抓取、右键编辑、大小调节）
+src/widgets/weatherFx.ts — 天气特效层（雨/雪/夜晚）
 public/               构建产物（可直接部署）
 ////////////////////////////////////////////////////////////////////////
 
