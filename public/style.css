@@ -183,6 +183,54 @@ body {
 }
 .fortune-body a { color: #4f46e5; }
 
+/* ===== 网站图标 ===== */
+.widget-link { padding: 10px; }
+.link-body { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.link-icon {
+  border-radius: 12px; background: rgba(255,255,255,.75);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; box-shadow: 0 2px 8px rgba(31,38,135,.12);
+  border: 1px solid rgba(255,255,255,.8);
+}
+.link-icon img { width: 100%; height: 100%; object-fit: contain; }
+.link-icon-fallback { font-size: 20px; font-weight: 700; color: #6366f1; }
+.link-title { font-size: 11px; color: #334155; max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-body:hover .link-icon { transform: scale(1.06); transition: transform .15s; }
+
+/* 图标编辑弹窗 */
+#link-editor {
+  width: 270px;
+  background: rgba(255, 255, 255, .9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(31, 38, 135, .25);
+  padding: 14px;
+  font-size: 12px;
+}
+.le-row { margin-bottom: 10px; }
+.le-row label { display: block; font-size: 11px; color: #64748b; margin-bottom: 4px; }
+.le-row input[type="text"], .le-row input:not([type]) {
+  width: 100%; padding: 5px 8px; font-size: 12px;
+  border: 1px solid rgba(0,0,0,.15); border-radius: 7px;
+  background: rgba(255,255,255,.8); outline: none; user-select: text;
+}
+.le-row input:focus { border-color: #6366f1; }
+.le-icon-row { display: flex; gap: 8px; align-items: center; }
+.le-icon-row input { flex: 1; }
+.le-preview { width: 34px; height: 34px; border-radius: 8px; background: rgba(255,255,255,.8); border: 1px solid rgba(0,0,0,.1); object-fit: contain; }
+.le-size-row { display: flex; align-items: center; gap: 8px; }
+.le-size-row input[type="range"] { flex: 1; }
+.le-size-val { font-size: 11px; color: #475569; min-width: 34px; text-align: right; }
+.le-actions { display: flex; justify-content: space-between; margin-top: 4px; }
+.le-actions button {
+  border: none; border-radius: 8px; padding: 5px 14px;
+  font-size: 12px; cursor: pointer;
+}
+.le-del { background: rgba(239, 68, 68, .12); color: #b91c1c; }
+.le-save { background: #6366f1; color: #fff; }
+
 /* ===== 右键菜单 ===== */
 #context-menu {
   display: none; position: fixed; z-index: 1000;
