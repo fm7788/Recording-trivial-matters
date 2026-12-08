@@ -3,12 +3,14 @@ import { calendarWidget } from './widgets/calendar';
 import { noteWidget } from './widgets/note';
 import { weatherWidget } from './widgets/weather';
 import { fortuneWidget } from './widgets/fortune';
+import { linkWidget } from './widgets/link';
 
 // ===== 注册组件（以后新组件在这里加一行即可）=====
 registerWidget(calendarWidget);
 registerWidget(noteWidget);
 registerWidget(weatherWidget);
 registerWidget(fortuneWidget);
+registerWidget(linkWidget);
 
 // ===== 画布状态 =====
 interface WidgetInstance {
