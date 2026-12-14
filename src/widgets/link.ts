@@ -37,14 +37,22 @@ export const linkWidget: CanvasComponent = {
       </div>`;
 
     const body = root.querySelector('.link-body')! as HTMLElement;
-    // 单击打开网站（区别于拖动：pointerdown 后没有移动才算点击）
+    // 单击打开网站：原生 click（懒捕获后不受劫持）+ widgettap 兜底，防重复
     if (state.url) {
-      body.addEventListener('click', e => {
-        if ((body as any).__moved) return;
-        window.open(state.url, '_blank', 'noopener');
-      });
-      body.addEventListener('pointerdown', () => { (body as any).__moved = false; });
-      body.addEventListener('pointermove', () => { (body as any).__moved = true; });
+      const widget = root.closest('.widget') as HTMLElement;
+      let lastOpen = 0;
+      const open = () => {
+        const now = Date.now();
+        if (now - lastOpen < 500) return;   // click 和 widgettap 同一次点击只开一次
+        lastOpen = now;
+        const win = window.open(state.url, '_blank', 'noopener');
+        if (!win) {
+          // 弹窗被浏览器拦截：给出可点击的降级提示
+          showToast && showToast(state.title, state.url);
+        }
+      };
+      widget.addEventListener('widgettap', open);
+      body.addEventListener('click', e => { e.stopPropagation(); open(); });
     }
 
     // 右键编辑菜单（在组件内部右键时弹出，避免和画布菜单冲突）
@@ -127,6 +135,16 @@ function showLinkEditor(x: number, y: number, state: LinkState, ctx: any, root: 
 }
 
 function hideLinkEditor() { document.getElementById('link-editor')?.remove(); }
+
+// 弹窗被拦截时的降级提示条（内含真实 <a> 链接，浏览器不会拦截用户点击的链接）
+function showToast(title: string, url: string) {
+  document.getElementById('link-toast')?.remove();
+  const t = document.createElement('div');
+  t.id = 'link-toast';
+  t.innerHTML = `「${escapeHtml(title)}」被浏览器拦截，<a href="${escapeAttr(url)}" target="_blank" rel="noopener">点此打开</a>`;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 8000);
+}
 
 function rerender(root: HTMLElement, state: LinkState, ctx: any) {
   const widget = root.closest('.widget') as HTMLElement;
