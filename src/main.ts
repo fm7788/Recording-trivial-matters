@@ -99,31 +99,53 @@ function renderWidget(inst: WidgetInstance) {
 }
 
 // ===== 拖动组件 =====
+// 关键设计：按下时不立即捕获指针，让原生 click 正常工作；
+// 移动超过阈值才接管为拖动（此后原生 click 因捕获而被抑制，改为派发 widgettap）
 function makeDraggable(el: HTMLElement, inst: WidgetInstance) {
-  let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+  let pressed = false, dragging = false, moved = false;
+  let sx = 0, sy = 0, ox = 0, oy = 0;
   el.addEventListener('pointerdown', e => {
     if ((e.target as HTMLElement).closest('input, textarea, button, select')) return;
-    // 超过 4px 才算拖动，避免误判微小的手抖
-    dragging = true; moved = false;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    pressed = true; dragging = false; moved = false;
     sx = e.clientX; sy = e.clientY;
     ox = inst.x; oy = inst.y;
-    el.setPointerCapture(e.pointerId);
-    el.classList.add('dragging');
+    // 注意：这里不调用 setPointerCapture，不干扰原生点击
   });
   el.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    if (!moved && Math.abs(e.clientX - sx) < 4 && Math.abs(e.clientY - sy) < 4) return;
-    inst.x = Math.round(ox + e.clientX - sx);
-    inst.y = Math.round(oy + e.clientY - sy);
-    moved = true;
-    el.style.left = inst.x + 'px';
-    el.style.top = inst.y + 'px';
+    // 防跑图标的两个关键守卫：
+    // 1. 必须是按住状态（鼠标松开后的 hover 移动绝不能触发拖动）
+    if (!pressed) return;
+    // 2. 鼠标按键必须确实处于按下状态（pointerup 丢失时自愈，不会带着旧起点漂移）
+    if (e.pointerType === 'mouse' && e.buttons === 0) { pressed = false; return; }
+    if (dragging && moved) {
+      inst.x = Math.round(ox + e.clientX - sx);
+      inst.y = Math.round(oy + e.clientY - sy);
+      el.style.left = inst.x + 'px';
+      el.style.top = inst.y + 'px';
+      return;
+    }
+    // 移动超过阈值才成为拖动
+    if (Math.abs(e.clientX - sx) >= 6 || Math.abs(e.clientY - sy) >= 6) {
+      dragging = true; moved = true;
+      el.setPointerCapture(e.pointerId);   // 此刻才捕获，接管后续指针
+      el.classList.add('dragging');
+    }
   });
-  el.addEventListener('pointerup', () => {
-    dragging = false;
-    el.classList.remove('dragging');
-    if (moved) { save(); bringToFront(inst.id); }
-  });
+  const end = (e: PointerEvent) => {
+    if (dragging && moved) {
+      el.classList.remove('dragging');
+      save();
+      bringToFront(inst.id);
+    } else if (pressed) {
+      // 未拖动：让原生 click 正常派发。同时派发 widgettap 兜底（click 若被
+      // 浏览器吞掉——如某些触屏环境——组件仍能收到 tap）
+      el.dispatchEvent(new CustomEvent('widgettap', { bubbles: false }));
+    }
+    pressed = false; dragging = false; moved = false;
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
 }
 
 function bringToFront(id: string) {
