@@ -231,6 +231,17 @@ body {
 .le-del { background: rgba(239, 68, 68, .12); color: #b91c1c; }
 .le-save { background: #6366f1; color: #fff; }
 
+/* 弹窗拦截降级提示 */
+#link-toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  background: rgba(30, 41, 59, .92);
+  color: #fff; font-size: 13px;
+  padding: 12px 20px; border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.3);
+  z-index: 3000; user-select: text;
+}
+#link-toast a { color: #93c5fd; font-weight: 600; }
+
 /* ===== 右键菜单 ===== */
 #context-menu {
   display: none; position: fixed; z-index: 1000;
